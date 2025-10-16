@@ -1,0 +1,25 @@
+# Dockerfile
+FROM ubuntu:latest
+
+# Update package listings and install Apache
+RUN apt-get update && \
+    apt-get upgrade -y && \
+    apt-get install -y apache2 apache2-utils && \
+    apt-get clean
+
+# Remove files created by apt to reduce the final image size
+RUN rm -rf /var/lib/apt/lists/*
+
+# Enable useful Apache modules
+RUN a2enmod proxy proxy_http rewrite ssl headers deflate
+
+# Copy Apache config files
+COPY ./apache/apache2.conf /etc/apache2/apache2.conf
+COPY ./apache/nextjsapp.conf /etc/apache2/sites-available/nextjsapp.conf
+
+# Disable the "default" site and enable our app
+RUN a2dissite 000-default.conf
+RUN a2ensite nextjsapp
+
+# Start Apache in the foreground (keep container running)
+CMD ["apache2ctl", "-D", "FOREGROUND"]

@@ -1,0 +1,13 @@
+version: '3'
+
+services:
+  web:
+    build:
+      dockerfile: ./Dockerfile.dev
+    ports:
+      - '80:80'
+    container_name: ubuntu-apache
+    volumes:
+      - ./apache/apache2.conf:/etc/apache2/apache2.conf
+      - ./apache/nextjsapp.conf:/etc/apache2/sites-available/nextjsapp.conf
+      - ./apache/nextjsapp/html:/var/www/nextjsapp/html
